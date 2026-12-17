@@ -6,8 +6,8 @@ Run this ONLY when you want to change the photo:
     pip install pillow numpy rembg onnxruntime
     python photo_to_ascii.py my_photo.jpg
 
-It writes portrait.txt, which generate_profile.py reads. The daily GitHub
-Action never runs this file, so the workflow stays dependency-free.
+It writes portrait.txt, which generate_profile.py reads. The profile
+workflow only needs that text file and the Python standard library.
 
 Tuning knobs:
   COLS      characters across (more = more detail, but widen the card)

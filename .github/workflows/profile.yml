@@ -1,15 +1,13 @@
 name: Update Profile Card
 
 on:
-  schedule:
-    # Run daily at midnight
-    - cron: '0 0 * * *'
   workflow_dispatch:
   push:
     branches:
       - main
     paths:
       - 'generate_profile.py'
+      - 'city.py'
       - 'portrait.txt'
 
 jobs:
@@ -19,26 +17,24 @@ jobs:
       contents: write
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.x'
 
-      - name: Generate SVGs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Generate city, terminal and project links
         run: python generate_profile.py
 
       - name: Commit and Push changes
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add dark.svg light.svg
+          git add dark.svg light.svg README.md
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore: auto-update profile SVGs"
+            git commit -m "chore: refresh profile city and project links"
             git push
           fi
