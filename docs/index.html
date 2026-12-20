@@ -754,8 +754,9 @@ window.addEventListener('keydown',(ev)=>{
   }
 });
 
-// Support deep-linking directly to a scene
+// Support deep-linking directly to a scene or auto-playing restore
 const initialScene=(params.get('scene')||location.hash.replace(/^#/,'')).toLowerCase();
+const initialAction=(params.get('action')||'').toLowerCase();
 if(!isExport){
   if(initialScene==='restored'){
     q=1;target=1
@@ -763,6 +764,17 @@ if(!isExport){
     granted=true;q=0;target=0
   }else if(initialScene==='totality'){
     granted=true;q=0;target=0;eclipse=1;eclipseTarget=1
+  }else if(initialAction==='restore'){
+    if(reduce){
+      q=1;target=1
+    }else{
+      setTimeout(()=>{
+        if(target===0&&q<0.05)target=1
+      },420)
+    }
+    if(history.replaceState){
+      history.replaceState(null,'',location.pathname+location.hash)
+    }
   }
 }
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="./sky/restored.md">
+  <a href="https://sujaya-nimneth.github.io/Sujaya-Nimneth/?action=restore">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="./scenes/still-missing.png">
       <img width="100%" src="./scenes/missing.webp" alt="Someone deleted the moon. The ocean is one commit behind. A lantern-lit boat rests on a mountain lake reflecting a fiery full moon that is missing from the night sky above.">
@@ -8,9 +8,9 @@
 </p>
 
 <p align="center">
-  <a href="./sky/restored.md"><strong>↺ Restore the moon</strong></a>
+  <a href="https://sujaya-nimneth.github.io/Sujaya-Nimneth/?action=restore"><strong>↺ Restore the moon</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://sujaya-nimneth.github.io/Sujaya-Nimneth/">Open interactive scene ↗</a>
+  <a href="./sky/restored.md">Stay on GitHub</a>
 </p>
 
 <p align="center">
