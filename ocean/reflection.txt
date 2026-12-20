@@ -1,0 +1,8 @@
+# ocean/reflection.txt
+mirroring   = sky/moon.txt
+position    = (708, 500)
+luminance   = 1.00
+ripples     = active
+status      = in_sync
+
+# The lake reflects whatever was in the sky on its last pull.

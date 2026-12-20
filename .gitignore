@@ -5,3 +5,4 @@ __pycache__/
 photo.jpg
 my_face.png
 avatar.jpg
+.render_tmp/
