@@ -155,7 +155,7 @@ class SVG:
 
 
 def terminal(svg, rows):
-    """The daylight scene doubles as the full-resolution briefcase display."""
+    """The original terminal is hidden in the traveler’s briefcase in both scenes."""
     black = "#151417"
     red = "#ff4419"
     svg.rect(0, 0, WIDTH, HEIGHT, "#fbfaf4")
@@ -317,13 +317,149 @@ def night(svg, rows):
     briefcase(svg, rows)
 
 
+def last_train(svg, rows):
+    rng = Random(3983)
+    ink = "#102934"
+    milk = "#fff5da"
+    fire = "#f7421d"
+    svg.rect(0, 0, 1200, 560, "#abe1e5")
+    for x, y in [(5, 34), (70, 55), (308, 68), (865, 68), (906, 40), (980, 57), (1150, 40)]:
+        svg.oval(x, y, 65, 31, "#fff6dd")
+    for x in [89, 1090]:
+        svg.rect(x, 0, 8, 100, ink)
+        svg.line(f"M{x - 70} 55h156m-143 0l59 -39 62 39", ink, 4)
+    svg.line("M0 7Q541 94 1200 -18M0 2L1200 38M534 87L683 25L590 -2M533 89L674 26L585 0", ink, 2)
+    svg.line("M524 70H790M380 74V60H490V79M507 75V60H526V75M829 75V62H893V75", ink, 5)
+    svg.rect(0, 78, 1200, 355, ink)
+    svg.rect(
+        0,
+        71,
+        1200,
+        45,
+        svg.grad("roof", [(0, "#fffdeb"), (0.14, "#d5d8c7"), (0.8, "#637372"), (1, ink)]),
+    )
+    for i in range(0, 1200, 100):
+        svg.line(f"M{i} 72l-9 38", "#4c5f61", 1.5, 0.6)
+    svg.rect(
+        0,
+        104,
+        1200,
+        296,
+        svg.grad("paint", [(0, "#afac96"), (0.04, "#fff8df"), (0.63, "#f1dfbc"), (1, "#c9ad82")]),
+    )
+    svg.rect(0, 283, 1200, 114, svg.grad("lower", [(0, "#0a7974"), (1, "#063f4a")]))
+    svg.rect(0, 264, 1200, 13, fire)
+    svg.rect(0, 398, 1200, 9, "#192229")
+    svg.rect(0, 407, 1200, 2, "#50645d")
+    for x in [-74, 63, 534, 671, 1038, 1175]:
+        svg.rect(x, 139, 116, 110, "#fffceb", 1, 14)
+        svg.rect(x, 137, 116, 110, ink, 1, 14)
+        svg.rect(
+            x + 5,
+            142,
+            106,
+            100,
+            svg.grad("window" + str(x), [(0, "#163748"), (1, "#628b8d")]),
+            1,
+            10,
+        )
+        svg.rect(x + 19, 165, 68, 59, "#c4ebe2", 0.55, 6)
+        svg.fill(f"M{x + 19} 216l20 -21 17 11 15 -18 16 7v29h-68Z", "#51747c")
+        for u in (x + 10, x + 65):
+            svg.rect(u, 210, 41, 32, ink, 1, 6)
+        svg.poly([(x + 49, 142), (x + 73, 142), (x + 25, 242), (x + 9, 242)], milk, 0.15)
+        svg.rect(x + 1, 175, 112, 5, ink)
+        svg.rect(x + 3, 175, 110, 1, "#c3c6b9")
+        for i in range(5):
+            svg.rect(x + 23, 319 + i * 6, 70, 2.5, ink, 0.62)
+    for x in (53, 190, 523, 659, 798, 1025, 1164):
+        svg.line(f"M{x} 109v286", ink, 0.31, 0.7)
+        for y in range(126, 399, 30):
+            svg.dot(x - 4, y, 1.35, ink, 0.37)
+
+    # Reverse the ink below the stripe to keep the portrait visible on the teal paint.
+    svg.clip("car", "M180 105H532V397H180Z")
+    for i, col in [(0, ink), (1, milk)]:
+        svg.clip(f"vinyl{i}", ["M180 105H532V283H180Z", "M180 283H532V397H180Z"][i])
+        svg.portrait(rows, 355, 112, 4.12, 4.57, col, 0.61)
+        svg.end()
+    svg.end()
+    svg.rect(0, 104, 1200, 5, ink)
+    svg.rect(0, 110, 1200, 1.3, milk)
+    svg.rect(807, 114, 209, 284, ink, 1, 7)
+    svg.rect(812, 120, 199, 277, "#293b41", 1, 4)
+
+    # Bright landscape on the far side of the carriage.
+    svg.rect(
+        828,
+        134,
+        166,
+        237,
+        svg.grad("horizon", [(0, "#ec5430"), (0.43, "#ffaf47"), (0.8, "#ffed98"), (1, "#ffc34c")]),
+    )
+    svg.dot(924, 225, 40, "#fffccf")
+    svg.clip("exit", "M828 134H994V372H828Z")
+    for k, col in enumerate(["#ffa134", "#fc6b22", "#e64219", "#9e2e21", "#531e25"]):
+        svg.poly(
+            [
+                (x, 265 + k * 23 + sin(x / 25 + k * 2) * 13 + sin(x / 7) * 3 + rng.random() * 3)
+                for x in range(820, 1000, 2)
+            ]
+            + [(1000, 377), (820, 377)],
+            col,
+        )
+    for i in range(14):
+        x = rng.randrange(836, 995)
+        y = rng.randrange(164, 283)
+        svg.line([(x, y), (x + rng.randrange(10, 68), y)], milk, 0.8, 0.65)
+    svg.end()
+    for x in (824, 996):
+        svg.line(f"M{x} 171v150", "#fff9bd", 3)
+    svg.rect(810, 372, 205, 19, ink)
+    svg.rect(810, 377, 205, 3, "#ffb557")
+    svg.rect(810, 388, 205, 3, "#967d60")
+    svg.rect(829, 78, 164, 32, ink, 1, 3)
+    svg.text(847, 101, "00  EXIT", 21, "#ffbd57", 700)
+    svg.fill("M964 93h12v-5l8 7-8 7v-5h-12Z", "#ffaf41")
+    for x in [799, 1020]:
+        svg.dot(x, 95, 6, ink)
+        svg.dot(x, 95, 3, fire)
+    svg.text(71, 377, "S N   3012", 14, milk, 600)
+
+    # Platform tiles and the long shadow cast by the open door.
+    for x in range(12, 1200, 39):
+        svg.rect(x, 415, 33, 20, "#3e4948")
+    svg.rect(0, 425, 1200, 135, "#e4cda4")
+    svg.rect(0, 427, 1200, 7, "#ffe9b5")
+    svg.rect(0, 437, 1200, 10, "#ee9424")
+    for x in range(0, 1200, 17):
+        for y in (440, 444):
+            svg.oval(x, y, 3.5, 1.2, "#ffe895")
+    for x in range(-200, 1400, 149):
+        svg.line([(x, 425), (x + (x - 600) * 0.57, 560)], ink, 1, 0.36)
+    svg.line("M0 474H1200M0 534H1200", ink, 1, 0.4)
+    svg.fill("M810 395L1011 395L813 560H134Z", "#fff3be", 0.48)
+    svg.fill("M837 457L861 457L621 560H537Z", ink, 0.71)
+    svg.line("M849 457L729 512", ink, 3, 0.62)
+    svg.oval(850, 457, 39, 3, ink, 0.5)
+    # Position the traveler and the miniature terminal together, anchored at his feet.
+    svg.at("translate(850 457) scale(1.69 1.69) translate(-851 -337)")
+    traveler(svg, 851, 337, 1.013)
+    briefcase(svg, rows)
+    svg.end()
+    # Shadows across the carriage and platform.
+    svg.fill("M0 0H210L37 425L0 437ZM1200 0H1156L1078 425L1200 500Z", ink, 0.22)
+    svg.fill("M0 560V529L253 560ZM1200 560V479L828 560Z", ink, 0.25)
+    svg.grain(0.088, 194, 1.2)
+
+
 def main():
     rows = (ROOT / "portrait.txt").read_text(encoding="utf-8").splitlines()
     if not any(row.strip() for row in rows):
         raise ValueError("Empty portrait")
-    light = SVG("Exit 0 — A block cursor with a doorknob")
+    light = SVG("Last Train · The platform is empty except for one passenger")
     dark = SVG("Exit 0 — The shadow is still logged in")
-    terminal(light, rows)
+    last_train(light, rows)
     night(dark, rows)
 
     scenes = ROOT / "scenes"
