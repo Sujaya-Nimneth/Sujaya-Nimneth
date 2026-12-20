@@ -1,14 +1,20 @@
 <p align="center">
-  <a href="./sky/restored.md">
+  <a href="https://github.com/Sujaya-Nimneth">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="./scenes/still-missing.png">
-      <img width="100%" src="./scenes/missing.webp" alt="Someone deleted the moon. The ocean is one commit behind. A lantern-lit boat rests on a mountain lake reflecting a fiery full moon that is missing from the night sky above.">
+      <source media="(prefers-reduced-motion: reduce)" srcset="./scenes/still-totality.png">
+      <img width="100%" src="./scenes/totality.webp" alt="You didn't have to choose. +1 eclipse, +4,096 stars. A copper-crimson total lunar eclipse hangs inside a brilliant band of 4,096 stars and a meteor shower over the mountain lake.">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="./sky/restored.md"><strong>↺ Restore the moon</strong></a>
+  <sub>You didn't have to choose — Earth's shadow dimmed the moon just enough for all 4,096 stars to stay.</sub>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sujaya-Nimneth"><strong>← Return to main</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Sujaya-Nimneth/Sujaya-Nimneth/compare/main...totality">View the merge diff</a>
 </p>
 
 <p align="center">
@@ -27,5 +33,3 @@
     <a href="mailto:sujayanimneth@outlook.com">Email</a>
   </sub>
 </p>
-
-<!-- You checked the source. Look one layer deeper: git log sky/ (and git tag) -->

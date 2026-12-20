@@ -1,0 +1,10 @@
+# sky/eclipse.txt
+object      = total_lunar_eclipse
+position    = (708, 164)
+radius      = 124
+luminance   = 0.14
+umbra       = copper_crimson
+status      = totality
+
+# Earth's shadow took the glare away without taking the moon away.
+# +1 eclipse   +4,096 stars

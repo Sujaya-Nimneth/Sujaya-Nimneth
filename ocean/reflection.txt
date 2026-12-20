@@ -1,8 +1,8 @@
 # ocean/reflection.txt
-mirroring   = sky/moon.txt
+mirroring   = sky/eclipse.txt + sky/stars.txt
 position    = (708, 500)
-luminance   = 1.00
+luminance   = 0.14
 ripples     = active
-status      = in_sync
+status      = totality
 
-# The lake reflects whatever was in the sky on its last pull.
+# Caught up. Reflecting both shadow and starlight.
