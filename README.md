@@ -9,6 +9,8 @@
 
 <p align="center">
   <a href="./sky/restored.md"><strong>↺ Restore the moon</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://sujaya-nimneth.github.io/Sujaya-Nimneth/">Open interactive scene ↗</a>
 </p>
 
 <p align="center">
