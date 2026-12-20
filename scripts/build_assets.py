@@ -1,48 +1,76 @@
 #!/usr/bin/env python3
-"""Build the inline README animation after running node scripts/render_scenes.mjs.
+"""Regenerate both inline README assets with Python alone.
 
-Requires Pillow with animated WebP support. Regenerate with
-python3 scripts/build_assets.py from the repository root.
+    python3 -m pip install -r requirements.txt
+    python3 scripts/build_assets.py
+
+The original typography uses Iowan Old Style and Menlo on macOS. For Linux,
+install the Liberation and DejaVu fonts. No browser, JavaScript or server is used.
 """
-import json
-from pathlib import Path
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from blind_spot import BlindSpot
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / ".render_tmp" / "blind-spot"
-ASSETS = ROOT / "scenes"
+ASSETS = Path(__file__).resolve().parents[1] / "scenes"
+
+
+def timeline():
+    """Use longer frames for the reading pauses and 20 fps for turns and blinks."""
+    ms = 0
+    while ms < 8000:
+        holding_eye = 4000 <= ms < 4600 or 5100 <= ms < 6400
+        duration = 250 if ms < 2000 else 100 if holding_eye else 50
+        yield ms, duration
+        ms += duration
+
+
+def verify(output, durations):
+    with Image.open(output) as image:
+        if image.size != (896, 581) or not image.is_animated or image.info["loop"] != 0:
+            raise ValueError("Expected a looping 896×581 animation")
+        for index, duration in enumerate(durations):
+            image.seek(index)
+            image.load()
+            if image.getpixel((0, 0))[3] or image.info["duration"] != duration:
+                raise ValueError(f"Incorrect transparency or duration at frame {index}")
+        if image.n_frames != len(durations) or sum(durations) != 8000:
+            raise ValueError("Expected an eight-second loop")
+        print(
+            f"{output.name}: {image.size}, {image.n_frames} frames, {sum(durations)} ms, "
+            f"{output.stat().st_size:,} bytes"
+        )
 
 
 def main():
-    timeline = json.loads((SOURCE / "frames.json").read_text())
-    durations = [frame["duration"] for frame in timeline]
-    assert sum(durations) == 8000
-    frames = []
-    for entry in timeline:
-        with Image.open(SOURCE / entry["file"]) as image:
-            frames.append(image.convert("RGBA").resize((896, 581), Image.Resampling.LANCZOS))
+    scene = BlindSpot()
+    times, durations = zip(*timeline())
+    frames = [scene.frame(ms) for ms in times]
 
+    # Only replace the profile assets after the complete animation decodes.
     ASSETS.mkdir(exist_ok=True)
-    frames[0].save(ASSETS / "blind-spot.png", optimize=True)
-    output = ASSETS / "blind-spot.webp"
-    frames[0].save(
-        output, save_all=True, append_images=frames[1:], duration=durations,
-        loop=0, quality=76, method=4,
-        # A short loop needs no periodic full-frame keyframes.
-        kmin=0, kmax=0, background=(0, 0, 0, 0),
-    )
-    with Image.open(output) as image:
-        assert image.is_animated and image.info["loop"] == 0
-        assert image.size == frames[0].size
-        elapsed = 0
-        for index in range(image.n_frames):
-            image.seek(index)
-            image.load()
-            assert image.getpixel((0, 0))[3] == 0
-            elapsed += image.info["duration"]
-        assert elapsed == sum(durations)
-        print(f"{output.name}: {image.size}, {image.n_frames} frames, {elapsed} ms, {output.stat().st_size:,} bytes")
+    with TemporaryDirectory(dir=ASSETS) as tmp:
+        poster = Path(tmp) / "blind-spot.png"
+        output = Path(tmp) / "blind-spot.webp"
+        frames[0].save(poster, optimize=True)
+        frames[0].save(
+            output,
+            save_all=True,
+            append_images=frames[1:],
+            duration=durations,
+            loop=0,
+            quality=76,
+            method=4,
+            # A short loop needs no periodic full-frame keyframes.
+            kmin=0,
+            kmax=0,
+            background=(0, 0, 0, 0),
+        )
+        verify(output, durations)
+        for asset in (poster, output):
+            asset.replace(ASSETS / asset.name)
 
 
 if __name__ == "__main__":

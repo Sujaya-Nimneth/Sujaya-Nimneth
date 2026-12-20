@@ -258,26 +258,6 @@
       article {
         width: min(100%, 1100px);
       }
-      .export,
-      .export body {
-        background: transparent;
-      }
-      .export article {
-        width: 100%;
-      }
-      .export .act {
-        display: none;
-      }
-      .export .type {
-        top: 50%;
-        transform: translateY(-50%);
-      }
-      .export .deck {
-        font-size: 2.17cqw;
-      }
-      .export .deck i {
-        animation: none;
-      }
     </style>
   </head>
   <body>
@@ -408,8 +388,7 @@
       const label = elem("h1"),
         deck = elem(".deck"),
         primary = elem(".act"),
-        exporting = new URLSearchParams(location.search).has("export"),
-        reduce = !exporting && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       function rect(g, x, y, w, h, c) {
         g.fillStyle = c;
         g.fillRect(x, y, w, h);
@@ -766,11 +745,8 @@
       }
 
       function draw(tm, dt) {
-        const phase = (tm * TAU) / 8;
-        const t = exporting ? 3 + 2.4 * sin(phase) : reduce ? 0 : tm;
-        if (exporting) {
-          dial = sat((tm - 2) / 1.6) - sat((tm - 6.4) / 1.6);
-        } else if (!drag) {
+        const t = reduce ? 0 : tm;
+        if (!drag) {
           if (reduce) dial = goal;
           else dial += Math.sign(goal - dial) * Math.min(Math.abs(dial - goal), dt * 0.49);
         }
@@ -784,10 +760,6 @@
           by = my,
           sc = 1 + 0.264 * f - 0.168 * lift;
         words(dial > 0.54 ? 1 : 0);
-        if (exporting) {
-          document.querySelector(".type").style.opacity = smooth(0.005, 0.16, Math.abs(dial - 0.54));
-          deck.querySelector("i").style.opacity = tm % 1 < 0.5 ? 1 : 0.12;
-        }
         let yaw = 0.87 * lift,
           sx = sin(yaw),
           cx = cos(yaw);
@@ -834,12 +806,6 @@
                 Math.exp(-1 * (((t % 6.1) - 4.65) / 0.097) ** 2),
                 Math.exp(-1 * (((t % 13.6) - 9.86) / 0.13) ** 2),
               );
-        if (exporting) {
-          // Glance toward the command, blink once, then look straight at the reader.
-          focusX = -40 * (smooth(3.68, 3.98, tm) - smooth(4.73, 4.97, tm));
-          focusY = 8 * (smooth(3.69, 3.98, tm) - smooth(4.73, 4.97, tm));
-          blink = 1 - 0.99 * Math.exp(-1 * ((tm - 4.85) / 0.082) ** 2);
-        }
         let lid = 1 - appear * (1 - blink);
         g.save();
         g.translate(bx, by);
@@ -952,52 +918,47 @@
         goal = goal ? 0 : 1;
         draw(elapsed, 0);
       }
-      if (exporting) {
-        document.documentElement.classList.add("export");
-        window.renderFrame = (seconds) => draw(seconds, 0);
-      } else {
-        primary.onclick = toggle;
-        main.onpointerdown = (event) => {
-          position(event);
-          drag = true;
-          moved = false;
-          fromY = pointer.y;
-          fromA = dial;
-          main.setPointerCapture(event.pointerId);
-        };
-        main.onpointermove = (event) => {
-          position(event);
-          if (drag) {
-            let dy = fromY - pointer.y;
-            if (Math.abs(dy) > 5) moved = true;
-            if (moved) dial = sat(fromA + dy / 290);
-          }
-          if (reduce) draw(elapsed, 0);
-        };
-        main.onpointerup = main.onpointercancel = () => {
-          drag = false;
-          goal = dial < 0.5 ? 0 : 1;
-          draw(elapsed, 0);
-        };
-        main.onclick = () => {
-          if (!moved) toggle();
-        };
-        main.onpointerleave = () => {
-          pointer.inside = false;
-          if (reduce) draw(elapsed, 0);
-        };
-        let last = 0;
-        function loop(ms) {
-          if (ms - last >= 30) {
-            const dt = Math.min(ms - last, 90) / 1000;
-            last = ms;
-            elapsed += dt;
-            draw(elapsed, dt);
-          }
-          requestAnimationFrame(loop);
+      primary.onclick = toggle;
+      main.onpointerdown = (event) => {
+        position(event);
+        drag = true;
+        moved = false;
+        fromY = pointer.y;
+        fromA = dial;
+        main.setPointerCapture(event.pointerId);
+      };
+      main.onpointermove = (event) => {
+        position(event);
+        if (drag) {
+          let dy = fromY - pointer.y;
+          if (Math.abs(dy) > 5) moved = true;
+          if (moved) dial = sat(fromA + dy / 290);
         }
-        if (!reduce) requestAnimationFrame(loop);
+        if (reduce) draw(elapsed, 0);
+      };
+      main.onpointerup = main.onpointercancel = () => {
+        drag = false;
+        goal = dial < 0.5 ? 0 : 1;
+        draw(elapsed, 0);
+      };
+      main.onclick = () => {
+        if (!moved) toggle();
+      };
+      main.onpointerleave = () => {
+        pointer.inside = false;
+        if (reduce) draw(elapsed, 0);
+      };
+      let last = 0;
+      function loop(ms) {
+        if (ms - last >= 30) {
+          const dt = Math.min(ms - last, 90) / 1000;
+          last = ms;
+          elapsed += dt;
+          draw(elapsed, dt);
+        }
+        requestAnimationFrame(loop);
       }
+      if (!reduce) requestAnimationFrame(loop);
       draw(0, 0);
     </script>
   </body>
